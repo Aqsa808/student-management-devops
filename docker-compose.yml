@@ -1,7 +1,7 @@
 services:
   web:
     build: .
-    image: student-app:1.0
+    image: student-app:2.0
     container_name: student-web
     ports:
       - "3000:3000"
