@@ -1,0 +1,35 @@
+---
+- name: Configure environment for Student Management System
+  hosts: local
+  become: true
+  tasks:
+    - name: Install required packages
+      apt:
+        name:
+          - git
+          - curl
+          - tree
+          - ca-certificates
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create application directory
+      file:
+        path: /opt/student-app
+        state: directory
+        mode: "0755"
+
+    - name: Create application environment file
+      copy:
+        dest: /opt/student-app/.env
+        content: |
+          PORT=3000
+          NODE_ENV=production
+        mode: "0644"
+
+    - name: Copy docker-compose file to app directory
+      copy:
+        src: "{{ playbook_dir }}/../docker-compose.yml"
+        dest: /opt/student-app/docker-compose.yml
+        mode: "0644"
