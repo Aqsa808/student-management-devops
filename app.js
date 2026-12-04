@@ -16,6 +16,7 @@ app.post("/api/students", (req, res) => {
   const { name, email, course } = req.body;
   if (!name || !email)
     return res.status(400).json({ error: "name and email required" });
+    if (!/\S+@\S+\.\S+/.test(email)) return res.status(400).json({ error: 'invalid email format' });
   const student = { id: nextId++, name, email, course: course || "" };
   students.push(student);
   res.status(201).json(student);
