@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Management System v1</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --accent: #06b6d4;
+    --danger: #ef4444;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+    color: #fff;
+    padding: 40px 20px 90px;
+  }
+  .hero-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .logo {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: rgba(255,255,255,.2); backdrop-filter: blur(6px);
+    display: grid; place-items: center; font-size: 28px;
+  }
+  .hero h1 { font-size: 28px; font-weight: 700; letter-spacing: -.3px; }
+  .hero p { opacity: .85; font-size: 14px; margin-top: 4px; }
+  .ver {
+    display: inline-block; background: rgba(255,255,255,.25);
+    padding: 2px 10px; border-radius: 999px; font-size: 13px; margin-left: 8px; vertical-align: middle;
+  }
+
+  .container { max-width: 1100px; margin: -60px auto 40px; padding: 0 20px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .stat {
+    background: var(--card); border-radius: 16px; padding: 20px;
+    box-shadow: 0 10px 25px rgba(15,23,42,.08);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .stat .icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
+  .stat:nth-child(1) .icon { background: #e0e7ff; }
+  .stat:nth-child(2) .icon { background: #cffafe; }
+  .stat:nth-child(3) .icon { background: #fce7f3; }
+  .stat .num { font-size: 26px; font-weight: 700; }
+  .stat .lbl { color: var(--muted); font-size: 13px; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border-radius: 16px; padding: 24px;
+    box-shadow: 0 10px 25px rgba(15,23,42,.06); margin-bottom: 20px;
+  }
+  .card h2 { font-size: 18px; margin-bottom: 16px; }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+  input {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; outline: none; transition: .2s; background: #fff;
+  }
+  input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79,70,229,.12); }
+
+  .btn {
+    border: none; cursor: pointer; border-radius: 10px; padding: 11px 20px;
+    font-size: 14px; font-weight: 600; transition: .2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(79,70,229,.35); }
+  .btn-ghost { background: #f1f5f9; color: var(--text); }
+  .btn-ghost:hover { background: #e2e8f0; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-edit { background: #e0e7ff; color: var(--primary-dark); }
+  .btn-edit:hover { background: #c7d2fe; }
+  .btn-del { background: #fee2e2; color: #b91c1c; }
+  .btn-del:hover { background: #fecaca; }
+
+  /* Table */
+  .table-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .table-head h2 { margin: 0; }
+  .search { max-width: 280px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--muted); padding: 12px 14px; border-bottom: 2px solid var(--border); background: #f8fafc;
+  }
+  td { padding: 14px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+  tbody tr { transition: .15s; }
+  tbody tr:hover { background: #f8fafc; }
+  .student { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 14px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .badge { background: #ede9fe; color: #6d28d9; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .actions { display: flex; gap: 8px; }
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty .big { font-size: 46px; margin-bottom: 8px; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 18px; padding: 28px; width: 100%; max-width: 440px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.3); animation: pop .2s ease;
+  }
+  @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h3 { font-size: 20px; margin-bottom: 6px; }
+  .modal .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .modal .field { margin-bottom: 14px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
+    padding: 14px 20px; border-radius: 12px; font-size: 14px; z-index: 100;
+    transform: translateY(100px); opacity: 0; transition: .3s;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.error { background: #b91c1c; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding-bottom: 30px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <div>
+        <h1>Student Management System </h1>
+        <p>Manage student records quickly and easily</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="stats">
+    <div class="stat"><div class="icon">👥</div><div><div class="num" id="statTotal">0</div><div class="lbl">Total Students</div></div></div>
+    <div class="stat"><div class="icon">📚</div><div><div class="num" id="statCourses">0</div><div class="lbl">Courses</div></div></div>
+    <div class="stat"><div class="icon">🆕</div><div><div class="num" id="statLatest" style="font-size:18px">-</div><div class="lbl">Latest Added</div></div></div>
+  </section>
+
+  <section class="card">
+    <h2>➕ Add New Student</h2>
+    <div class="form-grid">
+      <div><label for="name">Full Name</label><input id="name" placeholder="e.g. Ayesha Khan"></div>
+      <div><label for="email">Email</label><input id="email" type="email" placeholder="e.g. ayesha@mail.com"></div>
+      <div><label for="course">Course</label><input id="course" placeholder="e.g. Software Engineering"></div>
+      <div><button class="btn btn-primary" onclick="addStudent()">Add Student</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="table-head">
+      <h2>📋 All Students</h2>
+      <input class="search" id="search" placeholder="🔍 Search by name, email or course" oninput="render()">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Student</th><th>Email</th><th>Course</th><th>Actions</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+      <div id="empty" class="empty" style="display:none">
+        <div class="big">📭</div>
+        <div>No students found. Add your first student above.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>DevOps Assignment 2 &middot; Student Management System</footer>
+
+<!-- Edit Modal -->
+<div class="overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Student</h3>
+    <div class="sub">Update the student's information below.</div>
+    <input type="hidden" id="editId">
+    <div class="field"><label for="editName">Full Name</label><input id="editName"></div>
+    <div class="field"><label for="editEmail">Email</label><input id="editEmail" type="email"></div>
+    <div class="field"><label for="editCourse">Course</label><input id="editCourse"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="overlay" id="deleteModal">
+  <div class="modal">
+    <h3>🗑️ Delete Student</h3>
+    <div class="sub" id="deleteText">Are you sure?</div>
+    <input type="hidden" id="deleteId">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let students = [];
+const colors = ['#4f46e5', '#0891b2', '#db2777', '#d97706', '#059669', '#7c3aed', '#dc2626'];
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function toast(msg, isError) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = '', 2500);
+}
+
+async function load() {
+  const res = await fetch('/api/students');
+  students = await res.json();
+  render();
+}
+
+function render() {
+  const q = $('search').value.toLowerCase().trim();
+  const filtered = students.filter(s =>
+    [s.name, s.email, s.course].some(v => String(v || '').toLowerCase().includes(q)));
+
+  $('list').innerHTML = filtered.map(s => `
+    <tr>
+      <td>#${s.id}</td>
+      <td><div class="student">
+        <div class="avatar" style="background:${colors[s.id % colors.length]}">${esc(s.name.charAt(0).toUpperCase())}</div>
+        ${esc(s.name)}
+      </div></td>
+      <td>${esc(s.email)}</td>
+      <td>${s.course ? `<span class="badge">${esc(s.course)}</span>` : '-'}</td>
+      <td><div class="actions">
+        <button class="btn btn-sm btn-edit" onclick="openEdit(${s.id})">Edit</button>
+        <button class="btn btn-sm btn-del" onclick="openDelete(${s.id})">Delete</button>
+      </div></td>
+    </tr>`).join('');
+
+  $('empty').style.display = filtered.length ? 'none' : 'block';
+  $('statTotal').textContent = students.length;
+  $('statCourses').textContent = new Set(students.map(s => s.course).filter(Boolean)).size;
+  $('statLatest').textContent = students.length ? students[students.length - 1].name : '-';
+}
+
+async function addStudent() {
+  const body = { name: $('name').value.trim(), email: $('email').value.trim(), course: $('course').value.trim() };
+  const res = await fetch('/api/students', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  if (!res.ok) { const e = await res.json(); toast(e.error, true); return; }
+  $('name').value = $('email').value = $('course').value = '';
+  toast('Student added successfully');
+  load();
+}
+
+function openEdit(id) {
+  const s = students.find(x => x.id === id);
+  $('editId').value = s.id;
+  $('editName').value = s.name;
+  $('editEmail').value = s.email;
+  $('editCourse').value = s.course || '';
+  $('editModal').classList.add('show');
+}
+
+async function saveEdit() {
+  const id = $('editId').value;
+  const body = { name: $('editName').value.trim(), email: $('editEmail').value.trim(), course: $('editCourse').value.trim() };
+  if (!body.name || !body.email) { toast('Name and email are required', true); return; }
+  const res = await fetch('/api/students/' + id, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  if (!res.ok) { toast('Update failed', true); return; }
+  closeModals();
+  toast('Student updated successfully');
+  load();
+}
+
+function openDelete(id) {
+  const s = students.find(x => x.id === id);
+  $('deleteId').value = id;
+  $('deleteText').textContent = `Are you sure you want to delete "${s.name}"? This cannot be undone.`;
+  $('deleteModal').classList.add('show');
+}
+
+async function confirmDelete() {
+  await fetch('/api/students/' + $('deleteId').value, { method: 'DELETE' });
+  closeModals();
+  toast('Student deleted');
+  load();
+}
+
+function closeModals() {
+  $('editModal').classList.remove('show');
+  $('deleteModal').classList.remove('show');
+}
+
+document.querySelectorAll('.overlay').forEach(o =>
+  o.addEventListener('click', e => { if (e.target === o) closeModals(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+load();
+</script>
+</body>
+</html>
