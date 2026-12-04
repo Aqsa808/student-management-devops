@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    image: student-app:1.0
+    container_name: student-web
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    restart: unless-stopped
